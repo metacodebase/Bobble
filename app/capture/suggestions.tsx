@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Href, router } from 'expo-router';
-import { Check } from 'lucide-react-native';
-import { useCallback, useRef, useState } from 'react';
+import { Check, Pencil } from 'lucide-react-native';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,6 +15,7 @@ import { CaptureHeader } from '@/src/components/capture/capture-header';
 import { GeneratedTaskRow } from '@/src/components/capture/generated-task-row';
 import { RecordingPlaybackBar } from '@/src/components/capture/recording-playback-bar';
 import { PrimaryButton } from '@/src/components/onboarding/primary-button';
+import { TaskFormSheet, TaskFormValues } from '@/src/components/tasks/task-form-sheet';
 import { useBobbleColors } from '@/src/hooks/use-bobble-colors';
 import { useNightForeground } from '@/src/hooks/use-night-foreground';
 import { useCaptureStore } from '@/src/store/capture-store';
@@ -30,6 +31,7 @@ const CARD_TEXT_SECONDARY = '#6B7280';
 type SuggestionTask = {
   id: string;
   title: string;
+  notes?: string;
   dueAt?: string | null;
   selected: boolean;
   /** Set after tasks are persisted via the API. */
@@ -69,8 +71,22 @@ export default function SuggestionsScreen() {
   });
   const [isGenerating, setIsGenerating] = useState(false);
   const generateInFlightRef = useRef(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
   const [tasksGenerated, setTasksGenerated] = useState(() =>
     Boolean(useCaptureStore.getState().pendingBobbleSave?.tasksGenerated)
+  );
+
+  const editingTask = tasks.find((task) => task.id === editingId);
+  // Memoized because the sheet resets its fields whenever `initial` changes.
+  const editingValues = useMemo(
+    () =>
+      editingTask && {
+        title: editingTask.title,
+        notes: editingTask.notes,
+        dueAt: editingTask.dueAt ?? null,
+      },
+    [editingTask]
   );
 
   const selectedCount = tasks.filter((task) => task.selected).length;
@@ -103,34 +119,42 @@ export default function SuggestionsScreen() {
   }, []);
 
   const handleUpdateTask = useCallback(
-    async (id: string, title: string) => {
-      const trimmed = title.trim();
-      if (!trimmed) return;
+    async (values: TaskFormValues) => {
+      const task = tasks.find((entry) => entry.id === editingId);
+      if (!task) return;
 
-      const task = tasks.find((entry) => entry.id === id);
-      if (!task?.persistedId) return;
+      // Suggestions aren't saved yet, so the edit is applied when they are generated.
+      if (!task.persistedId) {
+        setTasks(tasks.map((entry) => (entry.id === task.id ? { ...entry, ...values } : entry)));
+        setEditingId(null);
+        return;
+      }
 
-      const previous = tasks;
-      const next = previous.map((entry) =>
-        entry.id === id ? { ...entry, title: trimmed } : entry
-      );
-      setTasks(next);
-
+      setIsSavingEdit(true);
       try {
-        const updated = await tasksApi.updateTask(task.persistedId, { title: trimmed });
+        const updated = await tasksApi.updateTask(task.persistedId, values);
+        const next = tasks.map((entry) =>
+          entry.id === task.id
+            ? { ...entry, title: updated.title, notes: updated.notes, dueAt: updated.dueAt ?? null }
+            : entry
+        );
+        setTasks(next);
+        syncTasksToStore(next);
+        setEditingId(null);
+
         const calendarResult = await syncTaskToCalendar(updated);
         if (calendarResult.status === 'failed') {
           toast.error('Task updated, but calendar sync failed', 'Calendar sync');
         }
-        syncTasksToStore(next);
       } catch (error) {
-        setTasks(previous);
         const message = getApiErrorMessage(error, 'Could not update task');
         logApiError('capture update task failed', error);
         toast.error(message, 'Update failed');
+      } finally {
+        setIsSavingEdit(false);
       }
     },
-    [syncTasksToStore, tasks]
+    [editingId, syncTasksToStore, tasks]
   );
 
   const handleDeleteTask = useCallback(
@@ -189,6 +213,7 @@ export default function SuggestionsScreen() {
         idempotencyKey: `capture-suggestions:${bobbleId}`,
         tasks: selected.map((task) => ({
           title: task.title.trim(),
+          notes: task.notes,
           dueAt: task.dueAt ?? null,
         })),
       });
@@ -335,7 +360,7 @@ export default function SuggestionsScreen() {
                       title: task.title,
                       dueLabel: formatSuggestedDueLabel(task.dueAt),
                     }}
-                    onUpdate={handleUpdateTask}
+                    onEdit={setEditingId}
                     onDelete={handleDeleteTask}
                   />
                 ))
@@ -370,6 +395,16 @@ export default function SuggestionsScreen() {
                           </Text>
                         ) : null}
                       </View>
+                      <Pressable
+                        onPress={() => setEditingId(task.id)}
+                        disabled={isGenerating}
+                        hitSlop={8}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Edit ${task.title}`}
+                        style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
+                      >
+                        <Pencil size={18} color={CARD_TEXT_SECONDARY} strokeWidth={2} />
+                      </Pressable>
                     </Pressable>
                   );
                 })}
@@ -408,6 +443,17 @@ export default function SuggestionsScreen() {
           </Pressable>
         )}
       </View>
+
+      <TaskFormSheet
+        visible={Boolean(editingTask)}
+        mode="edit"
+        initial={editingValues}
+        submitting={isSavingEdit}
+        onClose={() => {
+          if (!isSavingEdit) setEditingId(null);
+        }}
+        onSubmit={handleUpdateTask}
+      />
     </View>
   );
 }
@@ -512,6 +558,9 @@ const styles = StyleSheet.create({
   taskText: {
     flex: 1,
     gap: 2,
+  },
+  editButton: {
+    padding: 8,
   },
   taskDue: {
     ...Typography.caption,

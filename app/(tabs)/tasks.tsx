@@ -14,7 +14,7 @@ import { FAB_SIZE, FabButton } from '@/src/components/ui/fab-button';
 import { FilterChips } from '@/src/components/ui/filter-chips';
 import { ScreenHeader } from '@/src/components/ui/screen-header';
 import { TASK_FILTERS, TaskFilter } from '@/src/data/demo-data';
-import { buildTaskSections } from '@/src/features/tasks/adapter';
+import { buildTaskSections, isOpenOrRecentlyDone } from '@/src/features/tasks/adapter';
 import type { TaskFilterParam } from '@/src/features/tasks/types';
 import {
   useCreateTask,
@@ -71,7 +71,7 @@ export default function TasksScreen() {
   const deleteTask = useDeleteTask();
 
   const sections = useMemo(
-    () => buildTaskSections(filter === 'Done' ? tasks : tasks.filter((task) => !task.done)),
+    () => buildTaskSections(filter === 'Done' ? tasks : tasks.filter(isOpenOrRecentlyDone)),
     [filter, tasks],
   );
   const isSubmitting = createTask.isPending || updateTask.isPending;

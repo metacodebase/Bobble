@@ -1,6 +1,7 @@
 import { CalendarClock, Clock, X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -191,7 +192,10 @@ export function TaskFormSheet({
                 icon={<CalendarClock size={18} color={colors.textSecondary} strokeWidth={2} />}
                 label="Due date"
                 value={formatDate(dueAt)}
-                onPress={() => setPickerOpen(true)}
+                onPress={() => {
+                  Keyboard.dismiss();
+                  setPickerOpen(true);
+                }}
                 onClear={dueAt ? () => setDueAt(null) : undefined}
                 style={{ flex: 1 }}
                 compact={!!dueAt}
@@ -201,7 +205,10 @@ export function TaskFormSheet({
                   icon={<Clock size={18} color={colors.textSecondary} strokeWidth={2} />}
                   label="Time"
                   value={formatTime(dueAt)}
-                  onPress={() => setTimePickerOpen(true)}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setTimePickerOpen(true);
+                  }}
                   style={{ flex: 1 }}
                   compact={true}
                 />
@@ -236,6 +243,7 @@ export function TaskFormSheet({
             options={TIME_OPTIONS}
             searchable={false}
             selectedId={selectedTimeId}
+            rowHeight={56}
             onSelect={(id) => {
               const [h, m] = id.split(':').map(Number);
               const newDate = new Date(dueAt);

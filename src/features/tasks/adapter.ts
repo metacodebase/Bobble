@@ -84,6 +84,15 @@ export function getIncompleteOverdueTasks(tasks: Task[]): Task[] {
     .sort((a, b) => new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime());
 }
 
+const DONE_VISIBLE_MS = 24 * 60 * 60 * 1000;
+
+/** Open tasks, plus ones completed in the last 24 hours so they don't vanish on tick. */
+export function isOpenOrRecentlyDone(task: Task): boolean {
+  if (!task.done) return true;
+  const completedAt = new Date(task.completedAt ?? task.updatedAt).getTime();
+  return Date.now() - completedAt < DONE_VISIBLE_MS;
+}
+
 const GROUP_ORDER: { label: string; key: TaskGroup }[] = [
   { label: 'Overdue', key: 'overdue' },
   { label: 'Today', key: 'today' },

@@ -13,11 +13,13 @@ export type GeneratedTask = {
 
 type GeneratedTaskRowProps = {
   task: GeneratedTask;
-  onUpdate: (id: string, title: string) => void;
+  /** Opens a full editor; without it the title is edited inline. */
+  onEdit?: (id: string) => void;
+  onUpdate?: (id: string, title: string) => void;
   onDelete: (id: string) => void;
 };
 
-export function GeneratedTaskRow({ task, onUpdate, onDelete }: GeneratedTaskRowProps) {
+export function GeneratedTaskRow({ task, onEdit, onUpdate, onDelete }: GeneratedTaskRowProps) {
   const colors = useBobbleColors();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(task.title);
@@ -25,7 +27,7 @@ export function GeneratedTaskRow({ task, onUpdate, onDelete }: GeneratedTaskRowP
   const commitEdit = () => {
     const trimmed = draft.trim();
     if (trimmed) {
-      onUpdate(task.id, trimmed);
+      onUpdate?.(task.id, trimmed);
     } else {
       setDraft(task.title);
     }
@@ -44,7 +46,7 @@ export function GeneratedTaskRow({ task, onUpdate, onDelete }: GeneratedTaskRowP
             returnKeyType="done"
             style={[
               styles.input,
-              { color: colors.text, borderColor: colors.primary, backgroundColor: colors.background },
+              { color: colors.text, borderColor: colors.primary, backgroundColor: colors.surface },
             ]}
           />
         ) : (
@@ -67,6 +69,10 @@ export function GeneratedTaskRow({ task, onUpdate, onDelete }: GeneratedTaskRowP
             isEditing
               ? commitEdit
               : () => {
+                  if (onEdit) {
+                    onEdit(task.id);
+                    return;
+                  }
                   setDraft(task.title);
                   setIsEditing(true);
                 }

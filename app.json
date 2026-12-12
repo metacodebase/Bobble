@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bobble",
     "slug": "Bobble",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "icon": "./src/assets/images/bobble-app-icon.png",
     "scheme": "bobble",
@@ -12,7 +12,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.bobble.au",
       "associatedDomains": ["applinks:bobble.au", "applinks:www.bobble.au"],
-      "buildNumber": "2",
+      "buildNumber": "6",
       "usesAppleSignIn": true,
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
@@ -46,7 +46,7 @@
     },
     "android": {
       "icon": "./src/assets/images/bobble-app-icon.png",
-      "versionCode": 19,
+      "versionCode": 23,
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/android-icon-foreground.png",
         "monochromeImage": "./src/assets/images/android-icon-monochrome.png",
