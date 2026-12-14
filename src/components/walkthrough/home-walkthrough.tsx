@@ -9,7 +9,7 @@ import { WALKTHROUGH_STEPS, type SpotlightBounds } from './walkthrough-steps';
 
 export function HomeWalkthrough({ children }: { children: ReactNode }) {
   const targets = useRef(new Map<string, View>()).current;
-  const origin = useRef<View>(null);
+  const anchor = useRef<View>(null);
   const focused = useIsFocused();
   const hydrated = useAppStore((state) => state.hasHydrated);
   const completed = useAppStore((state) => state.hasCompletedWalkthrough);
@@ -24,12 +24,20 @@ export function HomeWalkthrough({ children }: { children: ReactNode }) {
     setBounds(null);
     if (!visible) return;
     let active = true;
+    // Measure the target and a full-screen anchor in the SAME (main) window and
+    // subtract. Android's measureInWindow adds a status-bar viewport offset to
+    // views in the activity window but not to views inside the Modal's dialog
+    // window, so diffing against a view in the Modal shifted the spotlight up by
+    // the status bar height. The anchor (Home scene root) and the Modal
+    // (statusBarTranslucent) both start at screen y = 0, so anchor-relative
+    // coordinates map 1:1 onto the overlay.
     const measure = () =>
-      origin.current?.measureInWindow((ox, oy) => {
+      anchor.current?.measureInWindow((ax, ay, anchorWidth, anchorHeight) => {
+        if (!active || anchorWidth <= 0 || anchorHeight <= 0) return;
         targets.get(WALKTHROUGH_STEPS[step].id)?.measureInWindow((x, y, width, height) => {
           if (!active || width <= 0 || height <= 0) return;
           setBounds((previous) => {
-            const next = { x: x - ox, y: y - oy, width, height };
+            const next = { x: x - ax, y: y - ay, width, height };
             return previous &&
               Object.keys(next).every(
                 (key) =>
@@ -50,7 +58,9 @@ export function HomeWalkthrough({ children }: { children: ReactNode }) {
   const close = () => complete(true);
   return (
     <WalkthroughContext.Provider value={targets}>
-      {children}
+      <View ref={anchor} collapsable={false} style={{ flex: 1 }}>
+        {children}
+      </View>
       <Modal
         visible={visible}
         transparent
@@ -59,7 +69,7 @@ export function HomeWalkthrough({ children }: { children: ReactNode }) {
         animationType="fade"
         onRequestClose={close}
       >
-        <View ref={origin} collapsable={false} style={{ flex: 1 }}>
+        <View style={{ flex: 1 }}>
           <WalkthroughOverlay
             bounds={bounds}
             step={step}

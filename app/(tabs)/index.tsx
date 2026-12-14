@@ -1,11 +1,11 @@
-import { HomeWalkthrough } from '@/src/components/walkthrough/home-walkthrough';
-import { WalkthroughTarget } from '@/src/components/walkthrough/walkthrough-context';
 import { HomeHeader } from '@/src/components/home/home-header';
 import { QuickActionTile } from '@/src/components/home/quick-action-tile';
 import { TodayFocusCard } from '@/src/components/home/today-focus-card';
 import { TodayProgressCard } from '@/src/components/home/today-progress-card';
 import { BobbleMascot, type HomeVariant } from '@/src/components/onboarding/bobble-mascot';
 import { PrimaryButton } from '@/src/components/onboarding/primary-button';
+import { HomeWalkthrough } from '@/src/components/walkthrough/home-walkthrough';
+import { WalkthroughTarget } from '@/src/components/walkthrough/walkthrough-context';
 import { FREE_BOBBLE_LIMIT } from '@/src/config/subscription';
 import { isOpenOrRecentlyDone } from '@/src/features/tasks/adapter';
 import { useProfile } from '@/src/hooks/profile';
