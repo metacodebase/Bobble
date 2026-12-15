@@ -23,13 +23,21 @@ export function WalkthroughCard({
       style={{ backgroundColor: colors.surface, borderRadius: 20, padding: 18, gap: 10 }}
       accessibilityViewIsModal
     >
-      <Text
-        accessibilityRole="header"
-        accessibilityLiveRegion="polite"
-        style={{ ...Typography.button, color: colors.text }}
-      >
-        {WALKTHROUGH_STEPS[step].title}
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+        <Text
+          accessibilityRole="header"
+          accessibilityLiveRegion="polite"
+          style={{ ...Typography.button, color: colors.text, flex: 1 }}
+        >
+          {WALKTHROUGH_STEPS[step].title}
+        </Text>
+        <Text
+          accessibilityLabel={`Step ${step + 1} of ${WALKTHROUGH_STEPS.length}`}
+          style={{ ...Typography.caption, fontSize: 13, color: colors.textSecondary }}
+        >
+          {step + 1}/{WALKTHROUGH_STEPS.length}
+        </Text>
+      </View>
       <Text
         style={{ ...Typography.body, fontSize: 15, lineHeight: 21, color: colors.textSecondary }}
       >
@@ -49,26 +57,25 @@ export function WalkthroughCard({
         >
           <Text style={{ ...Typography.button, color: colors.textSecondary }}>Skip</Text>
         </Pressable>
-        <Text style={{ ...Typography.caption, fontSize: 13, color: colors.textSecondary }}>
-          {step + 1}/{WALKTHROUGH_STEPS.length}
-        </Text>
-        {step > 0 && (
-          <Pressable accessibilityRole="button" onPress={onBack} style={{ padding: 12 }}>
-            <Text style={{ ...Typography.button, color: colors.primary }}>Back</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          {step > 0 && (
+            <Pressable accessibilityRole="button" onPress={onBack} style={{ padding: 12 }}>
+              <Text style={{ ...Typography.button, color: colors.primary }}>Back</Text>
+            </Pressable>
+          )}
+          <Pressable
+            accessibilityRole="button"
+            onPress={onNext}
+            style={{
+              backgroundColor: colors.primary,
+              borderRadius: 20,
+              paddingHorizontal: 18,
+              paddingVertical: 12,
+            }}
+          >
+            <Text style={{ ...Typography.button, color: '#FFFFFF' }}>{last ? 'Done' : 'Next'}</Text>
           </Pressable>
-        )}
-        <Pressable
-          accessibilityRole="button"
-          onPress={onNext}
-          style={{
-            backgroundColor: colors.primary,
-            borderRadius: 20,
-            paddingHorizontal: 18,
-            paddingVertical: 12,
-          }}
-        >
-          <Text style={{ ...Typography.button, color: '#FFFFFF' }}>{last ? 'Done' : 'Next'}</Text>
-        </Pressable>
+        </View>
       </View>
     </View>
   );
