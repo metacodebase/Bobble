@@ -12,7 +12,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.bobble.au",
       "associatedDomains": ["applinks:bobble.au", "applinks:www.bobble.au"],
-      "buildNumber": "7",
+      "buildNumber": "9",
       "usesAppleSignIn": true,
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
@@ -46,7 +46,7 @@
     },
     "android": {
       "icon": "./src/assets/images/bobble-app-icon.png",
-      "versionCode": 23,
+      "versionCode": 25,
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/android-icon-foreground.png",
         "monochromeImage": "./src/assets/images/android-icon-monochrome.png",
