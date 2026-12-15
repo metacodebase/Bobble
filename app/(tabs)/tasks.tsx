@@ -70,10 +70,15 @@ export default function TasksScreen() {
   const toggleTask = useToggleTask();
   const deleteTask = useDeleteTask();
 
-  const sections = useMemo(
-    () => buildTaskSections(filter === 'Done' ? tasks : tasks.filter(isOpenOrRecentlyDone)),
-    [filter, tasks],
-  );
+  const sections = useMemo(() => {
+    if (filter === 'Done') return buildTaskSections(tasks);
+    // All: recently completed tasks get their own Done section instead of sitting under a date.
+    if (filter === 'All') {
+      return buildTaskSections(tasks.filter(isOpenOrRecentlyDone), { separateDone: true });
+    }
+    // Overdue / Today / Upcoming chips only list unfinished tasks.
+    return buildTaskSections(tasks.filter((task) => !task.done));
+  }, [filter, tasks]);
   const isSubmitting = createTask.isPending || updateTask.isPending;
 
   const openEdit = (id: string) => {
