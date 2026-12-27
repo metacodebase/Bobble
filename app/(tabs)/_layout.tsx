@@ -15,7 +15,6 @@ export default function TabLayout() {
         screenOptions={{
           headerShown: false,
           animation: 'none',
-          freezeOnBlur: true,
           // Opaque scene prevents Android from flashing the previous tab through
           // transparent navigator chrome during attach/detach.
           sceneStyle: {
