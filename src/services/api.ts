@@ -33,6 +33,12 @@ async function refreshAccessToken(): Promise<string | null> {
       body: JSON.stringify({ refreshToken }),
     })
       .then(async (res) => {
+        // Only a 401 means the token was rejected; outages must not log the user out.
+        if (res.status === 401) {
+          useAppStore.getState().clearSession();
+          clearSessionData();
+          return null;
+        }
         const json = (await res.json()) as {
           data?: { accessToken?: string; refreshToken?: string };
         };
@@ -44,15 +50,9 @@ async function refreshAccessToken(): Promise<string | null> {
           }
           return json.data.accessToken;
         }
-        useAppStore.getState().clearSession();
-        clearSessionData();
         return null;
       })
-      .catch(() => {
-        useAppStore.getState().clearSession();
-        clearSessionData();
-        return null;
-      })
+      .catch(() => null)
       .finally(() => {
         refreshInFlight = null;
       });
