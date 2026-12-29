@@ -11,6 +11,7 @@ export interface Task {
   done: boolean;
   completedAt?: string | null;
   dueAt?: string | null;
+  dueDate?: string | null;
   priority: TaskPriority;
   createdAt: string;
   updatedAt: string;
@@ -22,6 +23,7 @@ export interface CreateTaskBody {
   bobble?: string;
   done?: boolean;
   dueAt?: string | null;
+  dueDate?: string | null;
   priority?: TaskPriority;
 }
 

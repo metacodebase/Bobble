@@ -140,7 +140,7 @@ export default function ThemeScreen() {
                 <View style={styles.rowCopy}>
                   <Text style={[styles.rowTitle, { color: colors.text }]}>{task.title}</Text>
                   <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
-                    {dueLabel(task.dueAt)}
+                    {dueLabel(task.dueDate ? `${task.dueDate}T00:00:00` : task.dueAt)}
                   </Text>
                 </View>
               </Pressable>
@@ -211,6 +211,7 @@ export default function ThemeScreen() {
                 title: editingTask.title,
                 notes: editingTask.notes,
                 dueAt: editingTask.dueAt ?? null,
+                dueDate: editingTask.dueDate ?? null,
               }
             : undefined
         }

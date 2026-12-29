@@ -40,6 +40,7 @@ export interface TranscriptSegment {
 export interface SuggestedTask {
   title: string;
   dueAt?: string | null;
+  dueDate?: string | null;
 }
 
 export interface Bobble {

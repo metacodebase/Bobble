@@ -1,6 +1,7 @@
 export type SuggestedTask = {
   title: string;
   dueAt?: string | null;
+  dueDate?: string | null;
 };
 
 function parseDueAt(value: unknown): string | null | undefined {
@@ -29,13 +30,18 @@ export function normalizeSuggestedTasks(raw: unknown): SuggestedTask[] {
     if (!title) continue;
 
     const dueAt = parseDueAt(row.dueAt);
-    tasks.push(dueAt === undefined ? { title } : { title, dueAt });
+    const dueDate = typeof row.dueDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.dueDate) ? row.dueDate : undefined;
+    tasks.push({ title, ...(dueDate ? { dueDate } : dueAt === undefined ? {} : { dueAt }) });
   }
 
   return tasks;
 }
 
-export function formatSuggestedDueLabel(dueAt?: string | null): string | null {
+export function formatSuggestedDueLabel(dueAt?: string | null, dueDate?: string | null): string | null {
+  if (dueDate) {
+    const [year, month, day] = dueDate.split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
   if (!dueAt) return null;
   const date = new Date(dueAt);
   if (Number.isNaN(date.getTime())) return null;

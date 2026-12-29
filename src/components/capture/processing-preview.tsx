@@ -14,6 +14,7 @@ import {
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Typography } from '@/src/theme/fonts';
+import { withContentKeys } from '@/src/utils/list-keys';
 
 const PROCESSING_TEXT = '#17164B';
 const PREVIEW_MASCOT = require('@/src/assets/images/bobble-search.png');
@@ -155,8 +156,8 @@ export function ProcessingPreview({ phase, bullets, onSuggestionPress }: Process
                 onPress={() => onSuggestionPress?.(task.id)}
               />
             ))
-          : bullets.map((bullet) => (
-              <PreviewCard key={bullet.label} label={bullet.label} value={bullet.value} />
+          : withContentKeys(bullets, (bullet) => [bullet.label, bullet.value]).map(({ item: bullet, key }) => (
+              <PreviewCard key={key} label={bullet.label} value={bullet.value} />
             ))}
       </View>
     </View>

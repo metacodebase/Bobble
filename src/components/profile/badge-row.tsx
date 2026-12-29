@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Badge, BadgeTone } from '@/src/features/auth/types';
 import { useBobbleColors } from '@/src/hooks/use-bobble-colors';
 import { Typography } from '@/src/theme/fonts';
+import { withContentKeys } from '@/src/utils/list-keys';
 
 const BADGE_TONES: Record<BadgeTone, { background: string; foreground: string }> = {
   blue: {
@@ -62,11 +63,11 @@ export function BadgeRow({ badges = [], onSeeAll }: BadgeRowProps) {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.row}
         >
-          {badges.map((badge) => {
+          {withContentKeys(badges, (badge) => badge).map(({ item: badge, key }) => {
             const tone = BADGE_TONES[badge.tone] ?? BADGE_TONES.blue;
 
             return (
-              <View key={badge.label} style={[styles.badge, { backgroundColor: tone.background }]}>
+              <View key={key} style={[styles.badge, { backgroundColor: tone.background }]}>
                 <Star size={14} color={tone.foreground} fill={tone.foreground} strokeWidth={0} />
                 <Text style={[styles.badgeText, { color: tone.foreground }]}>{badge.label}</Text>
               </View>

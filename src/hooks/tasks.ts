@@ -55,7 +55,7 @@ function notifyCalendarSyncFailure(result: CalendarSyncResult, task: Task) {
       ? 'Task saved, but calendar permission is no longer available.'
       : result.reason === 'calendar_unavailable'
         ? 'Task saved, but the connected calendar is unavailable or read-only.'
-        : task.done || !task.dueAt
+        : task.done || (!task.dueAt && !task.dueDate)
           ? 'Task saved, but its calendar event could not be removed.'
         : 'Task saved, but it could not be added to your calendar.';
   toast.error(message, 'Calendar sync failed');

@@ -52,6 +52,7 @@ yarn-error.*
 *.pem
 
 # local env files
+app.env
 .env
 .env.local
 .env*.local

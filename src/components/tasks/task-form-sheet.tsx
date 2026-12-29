@@ -23,6 +23,7 @@ export interface TaskFormValues {
   title: string;
   notes?: string;
   dueAt: string | null;
+  dueDate?: string | null;
 }
 
 type TaskFormSheetProps = {
@@ -86,6 +87,7 @@ export function TaskFormSheet({
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [dueAt, setDueAt] = useState<Date | null>(null);
+  const [hasTime, setHasTime] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [timePickerOpen, setTimePickerOpen] = useState(false);
   const selectedTimeId = dueAt
@@ -99,7 +101,9 @@ export function TaskFormSheet({
     if (!visible) return;
     setTitle(initial?.title ?? '');
     setNotes(initial?.notes ?? '');
-    setDueAt(toDate(initial?.dueAt));
+    const calendarDate = initial?.dueDate?.split('-').map(Number);
+    setDueAt(calendarDate?.length === 3 ? new Date(calendarDate[0], calendarDate[1] - 1, calendarDate[2]) : toDate(initial?.dueAt));
+    setHasTime(Boolean(initial?.dueAt));
     setPickerOpen(false);
     setTimePickerOpen(false);
   }, [visible, initial]);
@@ -110,7 +114,8 @@ export function TaskFormSheet({
     onSubmit({
       title: trimmed,
       notes: notes.trim() ? notes.trim() : undefined,
-      dueAt: dueAt ? dueAt.toISOString() : null,
+      dueAt: dueAt && hasTime ? dueAt.toISOString() : null,
+      dueDate: dueAt && !hasTime ? `${dueAt.getFullYear()}-${String(dueAt.getMonth() + 1).padStart(2, '0')}-${String(dueAt.getDate()).padStart(2, '0')}` : null,
     });
   };
 
@@ -196,7 +201,7 @@ export function TaskFormSheet({
                   Keyboard.dismiss();
                   setPickerOpen(true);
                 }}
-                onClear={dueAt ? () => setDueAt(null) : undefined}
+                onClear={dueAt ? () => { setDueAt(null); setHasTime(false); } : undefined}
                 style={{ flex: 1 }}
                 compact={!!dueAt}
               />
@@ -204,7 +209,7 @@ export function TaskFormSheet({
                 <DateField
                   icon={<Clock size={18} color={colors.textSecondary} strokeWidth={2} />}
                   label="Time"
-                  value={formatTime(dueAt)}
+                  value={hasTime ? formatTime(dueAt) : ''}
                   onPress={() => {
                     Keyboard.dismiss();
                     setTimePickerOpen(true);
@@ -249,6 +254,7 @@ export function TaskFormSheet({
               const newDate = new Date(dueAt);
               newDate.setHours(h, m, 0, 0);
               setDueAt(newDate);
+              setHasTime(true);
               setTimePickerOpen(false);
             }}
             onClose={() => setTimePickerOpen(false)}

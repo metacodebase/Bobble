@@ -91,6 +91,7 @@ export default function TasksScreen() {
         title: task.title,
         notes: task.notes,
         dueAt: task.dueAt ?? null,
+        dueDate: task.dueDate ?? null,
       },
     });
   };
@@ -112,6 +113,7 @@ export default function TasksScreen() {
           title: task.title,
           notes: task.notes,
           dueAt: task.dueAt ?? null,
+          dueDate: task.dueDate ?? null,
         },
       });
     }

@@ -33,6 +33,7 @@ type SuggestionTask = {
   title: string;
   notes?: string;
   dueAt?: string | null;
+  dueDate?: string | null;
   selected: boolean;
   /** Set after tasks are persisted via the API. */
   persistedId?: string;
@@ -57,6 +58,7 @@ export default function SuggestionsScreen() {
         persistedId: task.id,
         title: task.title,
         dueAt: task.dueAt,
+        dueDate: task.dueDate,
         selected: true,
       }));
     }
@@ -66,6 +68,7 @@ export default function SuggestionsScreen() {
       id: `suggestion-${index}`,
       title: task.title,
       dueAt: task.dueAt,
+      dueDate: task.dueDate,
       selected: true,
     }));
   });
@@ -85,6 +88,7 @@ export default function SuggestionsScreen() {
         title: editingTask.title,
         notes: editingTask.notes,
         dueAt: editingTask.dueAt ?? null,
+        dueDate: editingTask.dueDate ?? null,
       },
     [editingTask]
   );
@@ -108,6 +112,7 @@ export default function SuggestionsScreen() {
           id: task.persistedId,
           title: task.title.trim(),
           dueAt: task.dueAt ?? null,
+          dueDate: task.dueDate ?? null,
         })),
     });
   }, []);
@@ -135,7 +140,7 @@ export default function SuggestionsScreen() {
         const updated = await tasksApi.updateTask(task.persistedId, values);
         const next = tasks.map((entry) =>
           entry.id === task.id
-            ? { ...entry, title: updated.title, notes: updated.notes, dueAt: updated.dueAt ?? null }
+            ? { ...entry, title: updated.title, notes: updated.notes, dueAt: updated.dueAt ?? null, dueDate: updated.dueDate ?? null }
             : entry
         );
         setTasks(next);
@@ -215,6 +220,7 @@ export default function SuggestionsScreen() {
           title: task.title.trim(),
           notes: task.notes,
           dueAt: task.dueAt ?? null,
+          dueDate: task.dueDate ?? null,
         })),
       });
       const calendarResult = await syncTasksToCalendar(created);
@@ -230,6 +236,7 @@ export default function SuggestionsScreen() {
         persistedId: task._id,
         title: task.title,
         dueAt: task.dueAt ?? null,
+        dueDate: task.dueDate ?? null,
         selected: true,
       }));
 
@@ -241,6 +248,7 @@ export default function SuggestionsScreen() {
             id: task.persistedId,
             title: task.title,
             dueAt: task.dueAt ?? null,
+            dueDate: task.dueDate ?? null,
           })),
           tasksGenerated: true,
         });
@@ -358,7 +366,7 @@ export default function SuggestionsScreen() {
                     task={{
                       id: task.id,
                       title: task.title,
-                      dueLabel: formatSuggestedDueLabel(task.dueAt),
+                      dueLabel: formatSuggestedDueLabel(task.dueAt, task.dueDate),
                     }}
                     onEdit={setEditingId}
                     onDelete={handleDeleteTask}
@@ -389,9 +397,9 @@ export default function SuggestionsScreen() {
                         <Text style={styles.taskTitle} numberOfLines={3}>
                           {task.title}
                         </Text>
-                        {formatSuggestedDueLabel(task.dueAt) ? (
+                        {formatSuggestedDueLabel(task.dueAt, task.dueDate) ? (
                           <Text style={styles.taskDue} numberOfLines={1}>
-                            {formatSuggestedDueLabel(task.dueAt)}
+                            {formatSuggestedDueLabel(task.dueAt, task.dueDate)}
                           </Text>
                         ) : null}
                       </View>

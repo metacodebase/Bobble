@@ -9,27 +9,34 @@ function startOfDay(date: Date): number {
   return d.getTime();
 }
 
-function deriveGroup(dueAt?: string | null): TaskGroup {
-  if (!dueAt) return 'upcoming';
+function dateForDeadline(dueAt?: string | null, dueDate?: string | null): Date | null {
+  if (dueDate) { const [y, m, d] = dueDate.split('-').map(Number); return new Date(y, m - 1, d); }
+  return dueAt ? new Date(dueAt) : null;
+}
 
-  const due = startOfDay(new Date(dueAt));
+function deriveGroup(dueAt?: string | null, dueDate?: string | null): TaskGroup {
+  const date = dateForDeadline(dueAt, dueDate);
+  if (!date || Number.isNaN(date.getTime())) return 'upcoming';
+
+  const due = startOfDay(date);
   const today = startOfDay(new Date());
-  const oneDay = 24 * 60 * 60 * 1000;
+  const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
 
   if (due < today) return 'overdue';
   if (due === today) return 'today';
-  if (due === today + oneDay) return 'tomorrow';
+  if (due === tomorrow.getTime()) return 'tomorrow';
   return 'upcoming';
 }
 
-function isTodayFilterMatch(dueAt?: string | null): boolean {
-  return deriveGroup(dueAt) === 'today';
+function isTodayFilterMatch(dueAt?: string | null, dueDate?: string | null): boolean {
+  return deriveGroup(dueAt, dueDate) === 'today';
 }
 
-function formatDueLabel(dueAt?: string | null): string {
-  if (!dueAt) return '';
-  const date = new Date(dueAt);
-  if (Number.isNaN(date.getTime())) return '';
+function formatDueLabel(dueAt?: string | null, dueDate?: string | null): string {
+  const date = dateForDeadline(dueAt, dueDate);
+  if (!date || Number.isNaN(date.getTime())) return '';
+
+  if (dueDate) return date.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
 
   const time = date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   if (deriveGroup(dueAt) === 'today') return time;
@@ -46,9 +53,9 @@ export function mapTaskToItem(task: Task): TaskItem {
   return {
     id: task._id,
     title: task.title,
-    time: formatDueLabel(task.dueAt),
+    time: formatDueLabel(task.dueAt, task.dueDate),
     done: task.done,
-    group: deriveGroup(task.dueAt),
+    group: deriveGroup(task.dueAt, task.dueDate),
     notes: task.notes,
   };
 }
@@ -57,12 +64,12 @@ export function mapTaskToItem(task: Task): TaskItem {
 export function filterTasksByParam(tasks: Task[], filter: TaskFilterParam): Task[] {
   switch (filter) {
     case 'overdue':
-      return tasks.filter((task) => deriveGroup(task.dueAt) === 'overdue');
+      return tasks.filter((task) => deriveGroup(task.dueAt, task.dueDate) === 'overdue');
     case 'today':
-      return tasks.filter((task) => isTodayFilterMatch(task.dueAt));
+      return tasks.filter((task) => isTodayFilterMatch(task.dueAt, task.dueDate));
     case 'upcoming':
       return tasks.filter((task) => {
-        const group = deriveGroup(task.dueAt);
+        const group = deriveGroup(task.dueAt, task.dueDate);
         return group === 'tomorrow' || group === 'upcoming';
       });
     case 'done':
@@ -77,11 +84,10 @@ export function getIncompleteOverdueTasks(tasks: Task[]): Task[] {
   const today = startOfDay(new Date());
   return tasks
     .filter((task) => {
-      if (task.done || !task.dueAt) return false;
-      const due = new Date(task.dueAt);
-      return !Number.isNaN(due.getTime()) && startOfDay(due) < today;
+      const due = dateForDeadline(task.dueAt, task.dueDate);
+      return !task.done && !!due && !Number.isNaN(due.getTime()) && startOfDay(due) < today;
     })
-    .sort((a, b) => new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime());
+    .sort((a, b) => dateForDeadline(a.dueAt, a.dueDate)!.getTime() - dateForDeadline(b.dueAt, b.dueDate)!.getTime());
 }
 
 const DONE_VISIBLE_MS = 24 * 60 * 60 * 1000;

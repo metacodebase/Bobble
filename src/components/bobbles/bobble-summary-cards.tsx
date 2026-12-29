@@ -2,6 +2,7 @@ import { Bell, Dumbbell, Leaf, LucideIcon, Target } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Typography } from '@/src/theme/fonts';
+import { withContentKeys } from '@/src/utils/list-keys';
 
 const SUMMARY_TEXT = '#17164B';
 
@@ -56,9 +57,10 @@ type BobbleSummaryCardsProps = {
 };
 
 export function BobbleSummaryCards({ items }: BobbleSummaryCardsProps) {
-  const pairs: SummaryCardItem[][] = [];
-  for (let i = 0; i < items.length; i += 2) {
-    pairs.push(items.slice(i, i + 2));
+  const keyedItems = withContentKeys(items, (item) => [item.label, item.value]);
+  const pairs: (typeof keyedItems)[] = [];
+  for (let i = 0; i < keyedItems.length; i += 2) {
+    pairs.push(keyedItems.slice(i, i + 2));
   }
 
   return (
@@ -66,8 +68,8 @@ export function BobbleSummaryCards({ items }: BobbleSummaryCardsProps) {
       <View style={styles.grid}>
         {pairs.map((row, rowIndex) => (
           <View key={rowIndex} style={styles.gridRow}>
-            {row.map((item) => (
-              <View key={item.label} style={styles.gridCell}>
+            {row.map(({ item, key }) => (
+              <View key={key} style={styles.gridCell}>
                 <SummaryCard {...item} />
               </View>
             ))}

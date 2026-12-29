@@ -180,7 +180,7 @@ async function syncTaskToCalendarNow(task: Task): Promise<CalendarSyncResult> {
 
   const mapping = await getEventMapping();
   let existingEventId: string | undefined = mapping[task._id];
-  if ((task.done || !task.dueAt) && !existingEventId) {
+  if ((task.done || (!task.dueAt && !task.dueDate)) && !existingEventId) {
     return {
       taskId: task._id,
       status: 'skipped',
@@ -197,7 +197,7 @@ async function syncTaskToCalendarNow(task: Task): Promise<CalendarSyncResult> {
     };
   }
 
-  if (task.done || !task.dueAt) {
+  if (task.done || (!task.dueAt && !task.dueDate)) {
     const removed = await removeMappedEvent(task._id, mapping);
     return removed
       ? {
@@ -208,17 +208,21 @@ async function syncTaskToCalendarNow(task: Task): Promise<CalendarSyncResult> {
       : { taskId: task._id, status: 'failed', reason: 'write_failed' };
   }
 
-  const startDate = new Date(task.dueAt);
+  const dateParts = task.dueDate?.split('-').map(Number);
+  const startDate = dateParts?.length === 3 ? new Date(dateParts[0], dateParts[1] - 1, dateParts[2]) : new Date(task.dueAt!);
   if (Number.isNaN(startDate.getTime())) {
     return { taskId: task._id, status: 'failed', reason: 'write_failed' };
   }
-  const endDate = new Date(startDate.getTime() + 60 * 60 * 1000);
+  const endDate = new Date(startDate);
+  if (task.dueDate) endDate.setDate(endDate.getDate() + 1);
+  else endDate.setTime(endDate.getTime() + 60 * 60 * 1000);
   const eventDetails = {
     title: `Bobble: ${task.title}`,
     startDate,
     endDate,
     notes: task.notes || 'Synced from Bobble',
-    alarms: [{ relativeOffset: -15 }],
+    allDay: Boolean(task.dueDate),
+    alarms: task.dueDate ? [] : [{ relativeOffset: -15 }],
   };
 
   if (!existingEventId) {
@@ -302,12 +306,12 @@ export async function resyncAllTasksToCalendar(): Promise<CalendarBatchSyncResul
   }
 
   const tasks = await tasksApi.listTasks('all');
-  const eligible = tasks.filter((task) => !task.done && task.dueAt);
+  const eligible = tasks.filter((task) => !task.done && (task.dueAt || task.dueDate));
   const tasksById = new Map(tasks.map((task) => [task._id, task]));
   const mapping = await enqueueCalendarWrite(() => getEventMapping());
   const staleTaskIds = Object.keys(mapping).filter((taskId) => {
     const task = tasksById.get(taskId);
-    return !task || task.done || !task.dueAt;
+    return !task || task.done || (!task.dueAt && !task.dueDate);
   });
 
   for (const taskId of staleTaskIds) {

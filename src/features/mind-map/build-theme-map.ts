@@ -390,8 +390,8 @@ export function buildThemeBrainMap(input: {
       const openTasks = group.tasks.filter((task) => !task.done);
       const nextTask =
         [...openTasks].sort((a, b) => {
-          const aDue = a.dueAt ? new Date(a.dueAt).getTime() : Number.POSITIVE_INFINITY;
-          const bDue = b.dueAt ? new Date(b.dueAt).getTime() : Number.POSITIVE_INFINITY;
+          const aDue = a.dueDate ? new Date(`${a.dueDate}T00:00:00`).getTime() : a.dueAt ? new Date(a.dueAt).getTime() : Number.POSITIVE_INFINITY;
+          const bDue = b.dueDate ? new Date(`${b.dueDate}T00:00:00`).getTime() : b.dueAt ? new Date(b.dueAt).getTime() : Number.POSITIVE_INFINITY;
           return aDue - bDue;
         })[0] ?? null;
       const bobbleTitles = group.bobbles.map((bobble) => bobble.title).slice(0, 2);
@@ -400,8 +400,8 @@ export function buildThemeBrainMap(input: {
           ? `${bobbleTitles.join(' and ')} keep landing here.`
           : `${openTasks.length} open ${openTasks.length === 1 ? 'task' : 'tasks'} sit in this theme.`;
       const nextStep = nextTask
-        ? nextTask.dueAt
-          ? `${nextTask.title} · ${formatDue(nextTask.dueAt)}`
+        ? nextTask.dueDate || nextTask.dueAt
+          ? `${nextTask.title} · ${formatDue(nextTask.dueDate ? `${nextTask.dueDate}T00:00:00` : nextTask.dueAt)}`
           : nextTask.title
         : group.bobbles[0]
           ? `Revisit ${group.bobbles[0].title}.`
@@ -429,6 +429,7 @@ export function buildThemeBrainMap(input: {
           title: task.title,
           notes: task.notes,
           dueAt: task.dueAt,
+          dueDate: task.dueDate,
           done: task.done,
           bobbleId: task.bobble,
         })),

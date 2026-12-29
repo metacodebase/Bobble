@@ -32,6 +32,7 @@ export function buildTasksBulkFromBobble(bobble: Bobble): CreateTasksBulkBody {
     tasks: tasksFromBobble(bobble).map((task) => ({
       title: task.title,
       dueAt: task.dueAt ?? null,
+      dueDate: task.dueDate ?? null,
       bobble: bobble._id,
     })),
   };

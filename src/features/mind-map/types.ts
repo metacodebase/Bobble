@@ -42,6 +42,7 @@ export interface ThemeMapTask {
   title: string;
   notes?: string;
   dueAt?: string | null;
+  dueDate?: string | null;
   done: boolean;
   bobbleId?: string;
 }

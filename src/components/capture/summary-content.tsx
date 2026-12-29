@@ -5,6 +5,7 @@ import { GeneratedTask, GeneratedTaskRow } from '@/src/components/capture/genera
 import { useBobbleColors } from '@/src/hooks/use-bobble-colors';
 import { useNightForeground } from '@/src/hooks/use-night-foreground';
 import { Typography } from '@/src/theme/fonts';
+import { withContentKeys } from '@/src/utils/list-keys';
 
 export const DEMO_BOBBLE = {
   title: 'Gym routine & nutrition plan',
@@ -92,8 +93,8 @@ export function SummaryContent({
         {DEMO_BOBBLE.intro}
       </Text>
       <View style={styles.list}>
-        {DEMO_BOBBLE.bullets.map((item) => (
-          <View key={item.label} style={styles.bulletRow}>
+        {withContentKeys(DEMO_BOBBLE.bullets, (item) => [item.label, item.value]).map(({ item, key }) => (
+          <View key={key} style={styles.bulletRow}>
             <Text style={[styles.bulletDot, { color: colors.primary }]}>•</Text>
             <Text style={[styles.bulletText, { color: night.text ?? colors.text }]}>
               <Text style={styles.bulletLabel}>{item.label}: </Text>
@@ -107,13 +108,13 @@ export function SummaryContent({
       <Text style={[styles.suggestionsHint, { color: night.textSecondary ?? colors.textSecondary }]}>
         Tap generate to create tasks you can edit — Bobble does the work for you.
       </Text>
-      {DEMO_BOBBLE.suggestions.map((suggestion) => {
+      {withContentKeys(DEMO_BOBBLE.suggestions, (item) => [item.title, item.description]).map(({ item: suggestion, key }) => {
         const isDone = tasks.length > 0;
         const canGenerate = !isDone && !isGeneratingTasks;
 
         return (
           <View
-            key={suggestion.title}
+            key={key}
             style={[styles.suggestionCard, { backgroundColor: colors.borderLight }]}
           >
             <View style={styles.suggestionCopy}>

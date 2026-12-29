@@ -28,7 +28,11 @@ export function getApiErrorMessage(error: unknown, fallback = 'Something went wr
 /** Always log the raw API failure — useful when toast truncates. */
 export function logApiError(label: string, error: unknown): void {
   const message = getApiErrorMessage(error);
-  console.error(`[API] ${label}`, message, error);
+  const apiError = error as ApiError | null;
+  const expected = (typeof apiError?.status === 'number' && apiError.status < 500) ||
+    apiError?.code === 'TRANSCRIPTION_NOT_CONFIGURED' ||
+    apiError?.code === 'TRANSCRIPTION_SERVICE_UNAVAILABLE';
+  (expected ? console.log : console.error)(`[API] ${label}`, message, error);
 }
 
 export function getApiErrorCode(error: unknown): string | undefined {

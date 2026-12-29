@@ -21,7 +21,7 @@ export type PendingBobbleSave = {
   durationMin: number;
   durationSec: number;
   category: BobbleCategory;
-  tasks: { id?: string; title: string; dueAt?: string | null }[];
+  tasks: { id?: string; title: string; dueAt?: string | null; dueDate?: string | null }[];
   /** Set after create/process succeeds so later screens can navigate / create tasks. */
   createdBobbleId?: string;
   /** AI-suggested tasks from OpenAI enrichment (not yet persisted as Task docs). */

@@ -102,11 +102,14 @@ async function syncNow(task: Task): Promise<ReminderSyncResult> {
       ? { taskId: task._id, status: reminderId ? 'removed' : 'skipped' }
       : { taskId: task._id, status: 'failed' };
   }
+  const dateParts = task.dueDate?.split('-').map(Number);
+  const dateOnly = dateParts?.length === 3 ? new Date(dateParts[0], dateParts[1] - 1, dateParts[2]) : undefined;
   const details: Calendar.Reminder = {
     title: task.title,
     notes: task.notes || 'Synced from Bobble',
     completed: false,
-    dueDate: task.dueAt ? new Date(task.dueAt) : undefined,
+    dueDate: dateOnly ?? (task.dueAt ? new Date(task.dueAt) : undefined),
+    allDay: Boolean(dateOnly),
     alarms: task.dueAt ? [{ relativeOffset: -15 }] : undefined,
   };
 

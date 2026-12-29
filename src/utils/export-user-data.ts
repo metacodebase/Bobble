@@ -112,7 +112,7 @@ function buildUnifiedCsv(bobbles: Bobble[], tasks: Task[]): string {
         '',
         '',
         task.done,
-        task.dueAt ?? '',
+        task.dueDate ?? task.dueAt ?? '',
         task.priority,
         task.notes ?? '',
         '',
@@ -148,7 +148,7 @@ function buildExportHtml(bobbles: Bobble[], tasks: Task[], userName?: string): s
         <tr>
           <td>${escapeHtml(task.title)}</td>
           <td>${task.done ? 'Done' : 'Open'}</td>
-          <td>${escapeHtml(task.dueAt ? formatBobbleDateLabel(task.dueAt) : '—')}</td>
+          <td>${escapeHtml(task.dueDate ?? (task.dueAt ? formatBobbleDateLabel(task.dueAt) : '—'))}</td>
           <td>${escapeHtml(task.priority)}</td>
           <td>${escapeHtml(task.notes ?? '')}</td>
         </tr>`

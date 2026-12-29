@@ -101,6 +101,7 @@ export async function createTask(body: CreateTaskBody): Promise<Task> {
     notes: body.notes,
     done: body.done ?? false,
     dueAt: body.dueAt ?? null,
+    dueDate: body.dueDate ?? null,
     priority: body.priority ?? 'medium',
     bobble: body.bobble,
     createdAt: now,
