@@ -13,11 +13,14 @@ function load(path) {
 
 const { normalizeSuggestedTasks, formatSuggestedDueLabel } = load('src/utils/suggested-tasks.ts');
 const { mapTaskToItem, filterTasksByParam } = load('src/features/tasks/adapter.ts');
+const { formatThemeDueLabel } = load('src/features/mind-map/format-due-label.ts');
 const [suggestion] = normalizeSuggestedTasks([{ title: 'Dentist', dueDate: '2027-01-04' }]);
 assert.equal(suggestion.dueDate, '2027-01-04');
 assert.equal(suggestion.dueAt, undefined);
 assert.doesNotMatch(formatSuggestedDueLabel(null, suggestion.dueDate), /\d:\d{2}|AM|PM/i);
 const task = { _id: 'test', title: 'Dentist', dueDate: '2027-01-04', dueAt: null, done: false };
 assert.doesNotMatch(mapTaskToItem(task).time, /\d:\d{2}|AM|PM/i);
+assert.doesNotMatch(formatThemeDueLabel(null, '2027-01-04'), /\d:\d{2}|AM|PM/i);
+assert.match(formatThemeDueLabel('2027-01-04T10:30:00Z'), /\d:\d{2}/);
 assert.equal(filterTasksByParam([task], 'all').length, 1);
 console.log('Date-only normalization, display and filtering passed');

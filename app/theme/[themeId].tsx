@@ -10,22 +10,13 @@ import { TaskFormSheet, type TaskFormValues } from '@/src/components/tasks/task-
 import { ScreenLoading } from '@/src/components/ui/screen-loading';
 import { formatBobbleDateLabel } from '@/src/features/bobbles/format';
 import { findTheme } from '@/src/features/mind-map/build-theme-map';
+import { formatThemeDueLabel } from '@/src/features/mind-map/format-due-label';
 import { useThemeBrainMap } from '@/src/hooks/mind-map';
 import { useTasks, useUpdateTask } from '@/src/hooks/tasks';
 import { useBobbleColors } from '@/src/hooks/use-bobble-colors';
 import { useNightForeground } from '@/src/hooks/use-night-foreground';
 import { useIsPro } from '@/src/hooks/use-subscription';
 import { Typography } from '@/src/theme/fonts';
-
-function dueLabel(dueAt?: string | null) {
-  if (!dueAt) return 'No date';
-  const date = new Date(dueAt);
-  if (Number.isNaN(date.getTime())) return 'No date';
-  return `${date.toLocaleDateString(undefined, { weekday: 'short' })} · ${date.toLocaleTimeString(
-    [],
-    { hour: 'numeric', minute: '2-digit' }
-  )}`;
-}
 
 export default function ThemeScreen() {
   const insets = useSafeAreaInsets();
@@ -140,7 +131,7 @@ export default function ThemeScreen() {
                 <View style={styles.rowCopy}>
                   <Text style={[styles.rowTitle, { color: colors.text }]}>{task.title}</Text>
                   <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
-                    {dueLabel(task.dueDate ? `${task.dueDate}T00:00:00` : task.dueAt)}
+                    {formatThemeDueLabel(task.dueAt, task.dueDate)}
                   </Text>
                 </View>
               </Pressable>
