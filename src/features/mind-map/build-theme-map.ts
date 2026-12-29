@@ -493,11 +493,12 @@ export function buildThemeBrainMap(input: {
   const weekStart = startOfWeek(new Date());
   const weekEnd = new Date(weekStart);
   weekEnd.setDate(weekStart.getDate() + 7);
-  const weekBobbles = input.bobbles.filter(
-    (bobble) => !bobble.archived && inRange(bobble.createdAt, { start: weekStart, end: weekEnd })
+  const weekBobbles = bobbles.filter(
+    (bobble) => inRange(bobble.createdAt, { start: weekStart, end: weekEnd })
   );
   const weekDone = input.tasks.filter(
-    (task) => task.done && task.completedAt && inRange(task.completedAt, { start: weekStart, end: weekEnd })
+    (task) => task.done && task.completedAt && inRange(task.completedAt, range) &&
+      inRange(task.completedAt, { start: weekStart, end: weekEnd })
   );
   const topWeekThemes = themes
     .filter((theme) =>

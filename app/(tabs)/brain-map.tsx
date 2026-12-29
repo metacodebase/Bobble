@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
-import { Href, router } from 'expo-router';
+import { Href, router, useFocusEffect } from 'expo-router';
 import { CalendarDays } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { AppState, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type {
@@ -18,6 +19,7 @@ import {
 import { ThemeMap } from '@/src/components/brain-map/theme-map';
 import { ScreenLoading } from '@/src/components/ui/screen-loading';
 import type { DateRange } from '@/src/features/mind-map/build-theme-map';
+import { refreshBrainMapSources } from '@/src/features/mind-map/refresh-source-queries';
 import type { ThemeMapTheme } from '@/src/features/mind-map/types';
 import { useThemeBrainMap } from '@/src/hooks/mind-map';
 import { useBobbleColors } from '@/src/hooks/use-bobble-colors';
@@ -66,9 +68,23 @@ export default function BrainMapScreen() {
   );
   const { height: tabBarHeight } = useTabBarInsets();
   const isPro = useIsPro();
+  const queryClient = useQueryClient();
   const range = useMemo(() => dateBounds(dateFilter, customRange), [customRange, dateFilter]);
   const { map, bobbles, tasks, isLoading, isRefetching, refetch } = useThemeBrainMap(range);
   const hasAnyContent = bobbles.some((bobble) => !bobble.archived) || tasks.length > 0;
+
+  useFocusEffect(
+    useCallback(() => {
+      const refresh = () => {
+        void refreshBrainMapSources(queryClient);
+      };
+      refresh();
+      const subscription = AppState.addEventListener('change', (state) => {
+        if (state === 'active') refresh();
+      });
+      return () => subscription.remove();
+    }, [queryClient])
+  );
 
   const changeDateFilter = (filter: MindMapDateFilter, nextRange?: CustomDateRange) => {
     setDateFilter(filter);
