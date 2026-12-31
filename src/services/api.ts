@@ -117,7 +117,7 @@ async function request<TResponse, TBody = unknown>(
       errors: payload?.errors,
     };
     if (__DEV__) {
-      const expected = res.status < 500 || error.code === 'TRANSCRIPTION_NOT_CONFIGURED' || error.code === 'TRANSCRIPTION_SERVICE_UNAVAILABLE';
+      const expected = res.status < 500 || error.code === 'TRANSCRIPTION_NOT_CONFIGURED' || error.code === 'TRANSCRIPTION_SERVICE_UNAVAILABLE' || error.code === 'ASK_MAP_UNAVAILABLE';
       (expected ? console.log : console.error)('[API] request failed', {
         method,
         url,

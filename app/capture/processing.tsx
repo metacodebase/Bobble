@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Href, router } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bobblesApi } from '@/src/api';
@@ -56,6 +56,32 @@ function deleteOrphanBobble(id: string) {
   });
 }
 
+function ListeningHeading({ color }: { color: string }) {
+  const dots = useRef([new Animated.Value(0), new Animated.Value(0), new Animated.Value(0)]).current;
+
+  useEffect(() => {
+    const animation = Animated.loop(
+      Animated.stagger(150, dots.map((dot) => Animated.sequence([
+        Animated.timing(dot, { toValue: -3, duration: 220, easing: Easing.out(Easing.sin), useNativeDriver: true }),
+        Animated.timing(dot, { toValue: 0, duration: 220, easing: Easing.in(Easing.sin), useNativeDriver: true }),
+      ])))
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [dots]);
+
+  return (
+    <View style={styles.listeningTitle} accessible accessibilityRole="header" accessibilityLabel="Bobble is listening">
+      <Text style={[styles.title, { color }]}>Bobble is listening</Text>
+      {dots.map((dot, index) => (
+        <Animated.View key={index} style={{ transform: [{ translateY: dot }] }}>
+          <Text style={[styles.title, { color }]}>.</Text>
+        </Animated.View>
+      ))}
+    </View>
+  );
+}
+
 export default function ProcessingScreen() {
   const colors = useBobbleColors();
   const night = useNightForeground();
@@ -66,6 +92,7 @@ export default function ProcessingScreen() {
   const [phase, setPhase] = useState<ProcessPhase>('running');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [retryToken, setRetryToken] = useState(0);
+  const discarded = useRef(false);
 
   const recordingUri = useCaptureStore((state) => state.recordingUri);
   const recordingDurationSeconds = useCaptureStore((state) => state.recordingDurationSeconds);
@@ -82,6 +109,7 @@ export default function ProcessingScreen() {
   }, []);
 
   const handleDiscard = useCallback(() => {
+    discarded.current = true;
     const pending = useCaptureStore.getState().pendingBobbleSave;
     if (pending?.createdBobbleId) {
       deleteOrphanBobble(pending.createdBobbleId);
@@ -131,7 +159,7 @@ export default function ProcessingScreen() {
 
         orphanBobbleId = bobble._id;
 
-        if (cancelled) {
+        if (cancelled || discarded.current) {
           deleteOrphanBobble(bobble._id);
           return;
         }
@@ -154,7 +182,7 @@ export default function ProcessingScreen() {
         }
 
         const audio = await readRecordingAsBase64(recordingUri);
-        if (cancelled) return;
+        if (cancelled || discarded.current) return;
         setCompletedCount(2);
 
         if (!audio?.audioBase64) {
@@ -180,7 +208,7 @@ export default function ProcessingScreen() {
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         });
 
-        if (cancelled) return;
+        if (cancelled || discarded.current) return;
         setCompletedCount(3);
 
         const suggestedTasks = normalizeSuggestedTasks(processed.suggestedTasks);
@@ -207,12 +235,11 @@ export default function ProcessingScreen() {
         processingSucceeded = true;
         orphanBobbleId = null;
       } catch (error) {
+        if (cancelled || discarded.current) return;
         const message = formatProcessingError(error);
         logApiError('capture process failed', error);
-        if (!cancelled) {
-          setErrorMessage(message);
-          setPhase('error');
-        }
+        setErrorMessage(message);
+        setPhase('error');
       }
     })();
 
@@ -238,13 +265,13 @@ export default function ProcessingScreen() {
 
       <View style={styles.content}>
         <View style={styles.hero}>
-          <Text style={[styles.title, { color: textColor }]}>
-            {phase === 'error'
-              ? 'Something went wrong'
-              : isComplete
-                ? 'Ready to review suggestions'
-                : 'Bobble is listening...'}
-          </Text>
+          {phase === 'error' || isComplete ? (
+            <Text style={[styles.title, { color: textColor }]}>
+              {phase === 'error' ? 'Something went wrong' : 'Ready to review suggestions'}
+            </Text>
+          ) : (
+            <ListeningHeading color={textColor} />
+          )}
           <Text style={[styles.subtitle, { color: secondaryColor }]}>
             {phase === 'error'
               ? errorMessage ?? 'Could not process your recording.'
@@ -316,6 +343,12 @@ const styles = StyleSheet.create({
     fontSize: 26,
     lineHeight: 34,
     textAlign: 'center',
+  },
+  listeningTitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 34,
   },
   subtitle: {
     ...Typography.body,

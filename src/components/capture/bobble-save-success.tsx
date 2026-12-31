@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { Href, router } from 'expo-router';
 import { Check } from 'lucide-react-native';
+import { useState } from 'react';
 import { ImageBackground, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -38,6 +39,7 @@ export function BobbleSaveSuccess({
   onHome,
 }: BobbleSaveSuccessProps) {
   const insets = useSafeAreaInsets();
+  const [visualSize, setVisualSize] = useState({ width: 0, height: 0 });
   const { handleAddTasks, handlePin, isAddingTasks, isPinning, bobble } = useBobbleToolbarActions({
     bobbleId,
   });
@@ -55,8 +57,29 @@ export function BobbleSaveSuccess({
           <Text style={styles.subtitle}>Your thoughts are safe and ready whenever you are.</Text>
         </View>
 
-        <View style={styles.visual}>
-          <Image source={card.image} style={styles.cardImage} contentFit="fill" />
+        <View
+          style={styles.visual}
+          onLayout={({ nativeEvent: { layout } }) => {
+            setVisualSize((previous) =>
+              previous.width === layout.width && previous.height === layout.height
+                ? previous
+                : { width: layout.width, height: layout.height }
+            );
+          }}
+        >
+          {visualSize.width > 0 && visualSize.height > 0 ? (
+            <Image
+              source={card.image}
+              style={[
+                styles.cardImage,
+                {
+                  width: 0.85 * Math.min(visualSize.width, visualSize.height * (4096 / 5300)),
+                  height: 0.85 * Math.min(visualSize.height, visualSize.width * (5300 / 4096)),
+                },
+              ]}
+              contentFit="contain"
+            />
+          ) : null}
         </View>
 
         <View style={styles.card}>
@@ -145,14 +168,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   visual: {
+    alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
     flex: 1,
-    minHeight: 180,
+    minHeight: 0,
   },
   cardImage: {
-    width: '100%',
-    aspectRatio: 4096 / 5300,
+    position: 'absolute',
     borderRadius: 16,
   },
   card: {
