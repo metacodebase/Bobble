@@ -12,6 +12,7 @@ import { useBobbleColors } from '@/src/hooks/use-bobble-colors';
 import { useIsPro } from '@/src/hooks/use-subscription';
 import { Typography } from '@/src/theme/fonts';
 
+const ANSWER_MASCOT = require('@/src/assets/images/bobble-nerd.png');
 const MASCOT = require('@/src/assets/images/bobble-search.png');
 const SUGGESTIONS = [
   'What have I been focusing on lately?',
@@ -76,7 +77,7 @@ function AnswerCard({ turn, onRetry }: { turn: Turn; onRetry: () => void }) {
   useEffect(() => { const animation = Animated.timing(fade, { toValue: 1, duration: 280, useNativeDriver: true }); animation.start(); return () => animation.stop(); }, [fade]);
   return (
     <Animated.View style={[styles.answerCard, { backgroundColor: colors.surface, opacity: fade }]}>
-      <View style={styles.answerHeading}><Sparkles size={18} color={colors.primary} /><Text style={[styles.answerLabel, { color: colors.primary }]}>Bobble’s thoughts</Text></View>
+      <View style={styles.answerHeading}><Image source={ANSWER_MASCOT} style={styles.answerMascot} contentFit="contain" accessible={false} /><Text style={[styles.answerLabel, { color: colors.primary }]}>Bobble’s thoughts</Text></View>
       <Text style={[styles.body, { color: colors.text }]}>{turn.answer?.answer ?? turn.error}</Text>
       {turn.answer?.mode === 'fixture' || turn.answer?.mode === 'local-mock' ? <Text style={[styles.caption, { color: colors.textSecondary }]}>Local test answer</Text> : null}
       {turn.answer?.sources.length ? <Text style={[styles.sourceLabel, { color: colors.textSecondary }]}>From your Bobbles</Text> : null}
@@ -145,6 +146,7 @@ const styles = StyleSheet.create({
   suggestions: { width: '100%', gap: 9, marginTop: 22 }, label: { ...Typography.body, fontSize: 14, marginLeft: 4, marginBottom: 1 },
   suggestion: { minHeight: 56, borderRadius: 19, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 11 }, suggestionText: { ...Typography.body, flex: 1, fontSize: 15, lineHeight: 20 },
   turn: { gap: 10, marginBottom: 18 }, question: { alignSelf: 'flex-end', borderRadius: 20, borderBottomRightRadius: 6, paddingHorizontal: 16, paddingVertical: 12, maxWidth: '88%' }, questionText: { ...Typography.body, color: '#FFFFFF', fontSize: 15, lineHeight: 22 },
+  answerMascot: { width: 28, height: 32, marginTop: -4 },
   answerCard: { borderRadius: 22, padding: 17, gap: 10 }, answerHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 }, answerLabel: { ...Typography.button, fontSize: 14 }, body: { ...Typography.body, fontSize: 16, lineHeight: 24 }, caption: { ...Typography.caption, fontSize: 12 }, sourceLabel: { ...Typography.button, fontSize: 13, marginTop: 6 },
   source: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, sourceTitle: { ...Typography.button, flex: 1, fontSize: 14 }, retry: { ...Typography.button, fontSize: 14, paddingVertical: 4 },
   composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, borderRadius: 24, padding: 8, paddingLeft: 16 }, input: { ...Typography.input, flex: 1, fontSize: 16, lineHeight: 22, paddingVertical: 10, maxHeight: 110 }, send: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' }, disabled: { opacity: 0.4 }, pressed: { opacity: 0.7 },

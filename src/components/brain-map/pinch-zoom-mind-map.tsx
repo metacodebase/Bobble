@@ -1,8 +1,9 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { createContext, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
+export const MapScale = createContext<{readonly value:number}>({value:1});
 const MIN_SCALE = 0.55;
 const MAX_SCALE = 1.35;
 
@@ -57,7 +58,7 @@ export function PinchZoomMindMap({ children }: PinchZoomMindMapProps) {
           onLayout={(event) => setContentHeight(event.nativeEvent.layout.height)}
           style={[styles.content, contentStyle]}
         >
-          {children}
+          <MapScale.Provider value={scale}>{children}</MapScale.Provider>
         </Animated.View>
       </Animated.View>
     </GestureDetector>

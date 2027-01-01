@@ -70,7 +70,7 @@ export default function BrainMapScreen() {
   const isPro = useIsPro();
   const queryClient = useQueryClient();
   const range = useMemo(() => dateBounds(dateFilter, customRange), [customRange, dateFilter]);
-  const { map, bobbles, tasks, isLoading, isRefetching, refetch } = useThemeBrainMap(range);
+  const { map, overrides, bobbles, tasks, isLoading, isRefetching, refetch } = useThemeBrainMap(range);
   const hasAnyContent = bobbles.some((bobble) => !bobble.archived) || tasks.length > 0;
 
   useFocusEffect(
@@ -188,7 +188,7 @@ export default function BrainMapScreen() {
 
             {map.themes.length ? (
               <PinchZoomMindMap>
-                <ThemeMap map={map} onPressTheme={openTheme} />
+                <ThemeMap editable={isPro} overrides={overrides} map={map} onPressTheme={openTheme} />
               </PinchZoomMindMap>
             ) : (
               <View style={styles.filteredEmpty}>

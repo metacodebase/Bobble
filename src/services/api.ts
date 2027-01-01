@@ -17,6 +17,8 @@ interface RequestOptions<TBody = unknown> {
   body?: TBody;
   headers?: Record<string, string>;
   skipAuth?: boolean;
+  accountId?: string;
+  signal?: AbortSignal;
   _retried?: boolean;
 }
 
@@ -72,12 +74,14 @@ async function request<TResponse, TBody = unknown>(
   }
 
   const { method = 'GET', body, headers = {}, skipAuth = false, _retried = false } = options;
+  if (options.accountId && options.accountId !== useAppStore.getState().user?._id) throw new Error("Account changed");
   const token = useAppStore.getState().authToken;
   const url = `${getApiBaseUrl()}${path}`;
 
   let res: Response;
   try {
     res = await fetch(url, {
+      signal: options.signal,
       method,
       headers: {
         Accept: 'application/json',

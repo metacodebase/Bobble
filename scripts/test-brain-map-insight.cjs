@@ -32,7 +32,7 @@ console.log('Brain Map weekly insight range and completion checks passed');
 
 // Exercise the actual TanStack Query refetch behavior against local in-memory sources.
 const { QueryClient, QueryObserver } = require('@tanstack/react-query');
-const keys = { bobbles: { all: ['bobbles'] }, tasks: { list: (filter) => ['tasks', 'list', filter] } };
+const keys = { mindMap: { all: ['mindMap'] }, bobbles: { all: ['bobbles'] }, tasks: { list: (filter) => ['tasks', 'list', filter] } };
 const refreshSource = fs.readFileSync('src/features/mind-map/refresh-source-queries.ts', 'utf8');
 const refreshExports = {};
 vm.runInNewContext(ts.transpileModule(refreshSource, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, {

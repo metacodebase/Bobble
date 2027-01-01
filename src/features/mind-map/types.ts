@@ -89,6 +89,7 @@ export interface ThemeBrainMap {
 }
 
 export interface ThemeMapOverrides {
+  positions: Record<string, { x: number; y: number }>;
   names: Record<string, string>;
   merges: Record<string, string>;
   itemThemes: Record<string, string>;
@@ -96,6 +97,7 @@ export interface ThemeMapOverrides {
 }
 
 export const EMPTY_THEME_OVERRIDES: ThemeMapOverrides = {
+  positions: {},
   names: {},
   merges: {},
   itemThemes: {},
