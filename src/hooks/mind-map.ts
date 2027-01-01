@@ -72,7 +72,6 @@ export function useThemeBrainMap(range: DateRange = null) {
     tasks: tasksQuery.data ?? [],
     overrides: overridesQuery.data ?? EMPTY_THEME_OVERRIDES,
     isLoading: bobblesQuery.isLoading || tasksQuery.isLoading || overridesQuery.isLoading,
-    isRefetching: bobblesQuery.isRefetching || tasksQuery.isRefetching,
     isError: bobblesQuery.isError || tasksQuery.isError || overridesQuery.isError,
     refetch,
   };

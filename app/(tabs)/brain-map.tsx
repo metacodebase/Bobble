@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Href, router, useFocusEffect } from 'expo-router';
 import { CalendarDays } from 'lucide-react-native';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { AppState, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -70,7 +70,28 @@ export default function BrainMapScreen() {
   const isPro = useIsPro();
   const queryClient = useQueryClient();
   const range = useMemo(() => dateBounds(dateFilter, customRange), [customRange, dateFilter]);
-  const { map, overrides, bobbles, tasks, isLoading, isRefetching, refetch } = useThemeBrainMap(range);
+  const { map, overrides, bobbles, tasks, isLoading, refetch } = useThemeBrainMap(range);
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const refreshByPull = async () => {
+    if (refreshTimer.current !== null) return;
+    setRefreshing(true);
+    const timer = setTimeout(() => {
+      refreshTimer.current = null;
+      setRefreshing(false);
+    }, 10_000);
+    refreshTimer.current = timer;
+    try {
+      await refetch();
+    } finally {
+      if (refreshTimer.current === timer) {
+        clearTimeout(timer);
+        refreshTimer.current = null;
+        setRefreshing(false);
+      }
+    }
+  };
+
   const hasAnyContent = bobbles.some((bobble) => !bobble.archived) || tasks.length > 0;
 
   useFocusEffect(
@@ -82,7 +103,14 @@ export default function BrainMapScreen() {
       const subscription = AppState.addEventListener('change', (state) => {
         if (state === 'active') refresh();
       });
-      return () => subscription.remove();
+      return () => {
+        subscription.remove();
+        if (refreshTimer.current !== null) {
+          clearTimeout(refreshTimer.current);
+          refreshTimer.current = null;
+          setRefreshing(false);
+        }
+      };
     }, [queryClient])
   );
 
@@ -156,8 +184,8 @@ export default function BrainMapScreen() {
             showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl
-                refreshing={isRefetching && !isLoading}
-                onRefresh={() => void refetch()}
+                refreshing={refreshing}
+                onRefresh={() => void refreshByPull()}
                 tintColor={colors.primary}
               />
             }
